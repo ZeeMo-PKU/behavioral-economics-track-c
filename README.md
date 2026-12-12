@@ -1,18 +1,17 @@
-# 北京大学行为经济学 Track C
+# MUKO 保温杯实验数据
 
-本项目使用 DeepSeek 模拟 MUKO 保温杯购物决策，比较正负评论、点赞水平和无评论基准下的购买意愿。正式实验共 750 个试次。
+[下载 DeepSeek 正式实验建模数据 CSV](data/formal/deepseek_flash_v0.3/MUKO_DeepSeek_正式实验建模数据.csv)
 
-## 已有资料
+共 750 条逐试次记录，五组各 150 条：`N` 无评论、`PL` 正评低赞、`PH` 正评高赞、`ML` 负评低赞、`MH` 负评高赞。
 
-- [商品卡与评论包](materials/processed/MUKO_评论包审核稿_v0.1.md)
-- [实验方案](experiment/configs/MUKO_实验方案_v0.1.md)和[正式排程 v0.3](experiment/configs/MUKO_实验排程_v0.3.csv)
-- [两轮预实验记录](data/pilot/deepseek_flash_v0.2/两轮对比.md)和[正式实验记录](data/formal/deepseek_flash_v0.3/正式实验验收.md)
-- [750 条逐试次建模数据](data/formal/deepseek_flash_v0.3/MUKO_DeepSeek_正式实验建模数据.csv)和[原始回复](data/formal/deepseek_flash_v0.3/原始回复.jsonl)
-- [统计图和结果草稿](report/结果与讨论.md)、[文献台账](REFERENCES.md)和[复核命令](验收说明.md)
+## 字段说明
+
+- 评论倾向为正评 `1`、负评 `−1`，高点赞编码为高赞 `1`、低赞 `0`。无评论组这两列留空。
+- 购买意愿为 1–7 分。「立即购买」字段为 `1` 时表示该次选择立即购买。
+- 「试次编号」唯一。有评论组以 Persona、实验条件和配对编号确定同一设置，无评论组以 Persona 和轮次确定同一设置。三次调用用「重复序号」区分。
+
+另附 [实验脚本](experiment/scripts/run_muko.py)及其固定输入。脚本从环境变量读取 API 密钥。
 
 ## 资料署名
 
-- 马冉冉 · [商品选择与原始评论素材](materials/raw/商品选择.doc)
-- 毛浙锴 · [文献与理论整理原稿](references/source/理论整理.docx)
-- 梁同学 · [实验方案原稿](experiment/submissions/社媒评论与购买意愿_实验方案%281%29.docx)和[原始排程](experiment/submissions/实验排程与记录表%281%29.csv)
-- 贾镕旭 · 项目资料汇编。Codex 协助整理和运行，正式实验回复由 DeepSeek 生成。
+商品与评论素材：马冉冉。文献与理论资料：毛浙锴。实验方案原稿：梁同学。数据汇编：贾镕旭。正式实验回复由 DeepSeek 生成。
