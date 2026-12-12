@@ -1,0 +1,16 @@
+{
+  "schedule": "experiment/configs/MUKO_实验排程_v0.3.csv",
+  "review_packs": "materials/processed/MUKO_评论包_v0.1.csv",
+  "parameters": {
+    "model": "deepseek-flash",
+    "thinking": {
+      "type": "disabled"
+    },
+    "temperature": 0.7,
+    "max_tokens": 256,
+    "stream": false
+  },
+  "reason_clause": "用一句话说明最主要的依据，尽量控制在 20 字以内。",
+  "reason_limit": 40,
+  "attempt_limit": 2
+}
