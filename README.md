@@ -6,6 +6,7 @@ DeepSeek 正式实验共 750 条记录、84 个字段。五组各 150 条，分�
 - [字段字典](data/formal/deepseek_flash_v0.3/MUKO_建模字段字典.csv)
 - [实验脚本](experiment/scripts/run_muko.py)
 - [DeepSeek API 用量](data/API用量.md)
+- [数据处理和理论分析（中文原稿）](report/数据处理和理论分析.pdf) · 王之恒
 
 购买意愿为 1–7 分。总浏览量未采集，整列留空。
 
