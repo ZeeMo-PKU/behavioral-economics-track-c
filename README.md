@@ -1,6 +1,6 @@
 # MUKO 保温杯实验数据
 
-[打开交互式项目页面](https://zeemo-pku.github.io/behavioral-economics-track-c/) · [直接下载研究资料](https://zeemo-pku.github.io/behavioral-economics-track-c/#resources)
+[打开交互式项目页面](https://zeemo-pku.github.io/behavioral-economics-track-c/?v=a0024b6) · [直接下载研究资料](https://zeemo-pku.github.io/behavioral-economics-track-c/?v=a0024b6#resources)
 
 DeepSeek 正式实验共 750 条记录、84 个字段。五组各 150 条，分别为 `N` 无评论、`PL` 正评低赞、`PH` 正评高赞、`ML` 负评低赞、`MH` 负评高赞。
 
