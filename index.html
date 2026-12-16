@@ -1,36 +1,37 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#123f37">
-  <meta name="description" content="北京大学行为经济学 Track C 项目。探索 750 次 DeepSeek 模拟购物决策，查看评论倾向、点赞数与购买意愿的关系。">
-  <title>MUKO · 评论与购买决策</title>
-  <link rel="stylesheet" href="site.css">
-  <script src="site.js" defer></script>
+  <meta name="description" content="Explore 750 DeepSeek shopping decisions, compare five review conditions and fit two models of purchase intent.">
+  <title>MUKO · AI shopping decisions</title>
+  <link rel="stylesheet" href="site.css?v=2">
+  <script src="site.js?v=2" defer></script>
 </head>
 <body>
 <header>
   <div class="wrap top">
     <a class="brand" href="#home" aria-label="MUKO"><i aria-hidden="true"><b></b><b></b><b></b></i>MUKO</a>
     <nav>
-      <a href="#results" data-en="Results">实验结果</a>
-      <a href="#resources" data-en="Downloads">资料下载</a>
+      <a href="#results" data-zh="AI 结果">AI results</a>
+      <a href="#model" data-zh="建模">Modeling</a>
+      <a href="#resources" data-zh="资料下载">Downloads</a>
       <a href="https://github.com/ZeeMo-PKU/behavioral-economics-track-c">GitHub</a>
     </nav>
-    <button id="language" aria-label="Switch to English">EN</button>
+    <button id="language" aria-label="切换为中文">中文</button>
   </div>
 </header>
 <main id="home">
   <section class="hero">
     <div class="wrap intro">
       <div class="copy">
-        <div class="kicker" data-en="Peking University · Behavioral Economics">北京大学 · 行为经济学研究</div>
-        <h1><span data-en="Do more likes">点赞越多，</span><br><span data-en="make reviews">评论就越有</span><em data-en=" more persuasive?">说服力吗？</em></h1>
-        <p data-en="We used DeepSeek to simulate 750 shopping decisions for the same insulated bottle, varying the tone of reviews and how many likes they received.">以同一款保温杯为例，我们通过 750 次 DeepSeek 模拟购物决策，观察评论的正负倾向和点赞数量如何影响购买意愿。</p>
+        <div class="kicker" data-zh="DeepSeek Flash · 750 次 AI 决策">DeepSeek Flash · 750 AI decisions</div>
+        <h1><span data-zh="点赞越多，">Do likes make reviews</span><br><span data-zh="评论就越有"></span><em data-zh="说服力吗？">more persuasive?</em></h1>
+        <p data-zh="在 300 次正评模拟中，DeepSeek 有 208 次选择立即购买保温杯。负评组的 300 次中没有一次选择立即购买。点赞数增加时，购买意愿变化很小。">DeepSeek chose to buy the bottle in 208 of 300 trials with positive reviews and in none of the 300 trials with negative reviews. More likes made little difference to purchase intent.</p>
         <div class="actions">
-          <a class="primary" href="#results" data-en="Explore results">探索实验结果</a>
-          <a class="secondary" href="report/数据处理和理论分析.pdf" data-en="Read analysis (CN)" target="_blank" rel="noopener">阅读分析原稿</a>
+          <a class="primary" href="#results" data-zh="查看 AI 结果">View AI results</a>
+          <a class="secondary" href="#model" data-zh="建模工具">Modeling tools</a>
         </div>
       </div>
       <div class="stage" aria-label="MUKO" role="group">
@@ -40,11 +41,11 @@
         </div>
         <div class="example">
           <div class="example-top">
-            <span data-en="Sample review">实验评论示例</span>
+            <span data-zh="实验评论示例">Sample review</span>
             <span class="like"><span aria-hidden="true">♥</span> <span id="likeCount">120</span></span>
           </div>
-          <p data-en="I filled it before leaving home. Four hours later, the water was still just right.">早上出门前装了热水，过了四个小时再喝，水温还挺合适。</p>
-          <button id="switchLikes" data-en="View low likes">切换到低赞</button>
+          <p data-zh="早上出门前装了热水，过了四个小时再喝，水温还挺合适。">I filled it before leaving home. Four hours later, the water was still just right.</p>
+          <button id="switchLikes" data-zh="切换到低赞">View low likes</button>
         </div>
       </div>
     </div>
@@ -52,67 +53,120 @@
   <section class="wrap findings" id="results">
     <div class="section-heading">
       <div>
-        <div class="kicker" data-en="Experimental results">实验结果</div>
-        <h2 data-en="How did the five groups compare?">五种条件下的购买决策</h2>
+        <div class="kicker" data-zh="AI 实验结果 · DeepSeek Flash">AI results · DeepSeek Flash</div>
+        <h2 data-zh="五种条件下的购买决策">Shopping decisions by review condition</h2>
       </div>
       <div class="controls">
-        <label><span class="sr-only" data-en="Consumer persona">消费者画像</span>
+        <label><span class="sr-only" data-zh="消费者画像">Consumer persona</span>
           <select id="persona">
-            <option value="all" data-en="All personas">全部消费者画像</option>
-            <option value="A" data-en="A · Baseline">A · 基准</option>
-            <option value="B" data-en="B · Tight budget">B · 预算紧</option>
-            <option value="C" data-en="C · Price-conscious">C · 常比价</option>
-            <option value="D" data-en="D · Category expert">D · 熟悉品类</option>
-            <option value="E" data-en="E · Low social media use">E · 少用社媒</option>
+            <option value="all" data-zh="全部消费者画像">All personas</option>
+            <option value="A" data-zh="A · 基准">A · Baseline</option>
+            <option value="B" data-zh="B · 预算紧">B · Tight budget</option>
+            <option value="C" data-zh="C · 常比价">C · Price-conscious</option>
+            <option value="D" data-zh="D · 熟悉品类">D · Familiar with bottles</option>
+            <option value="E" data-zh="E · 少用社媒">E · Low social media use</option>
           </select>
         </label>
       </div>
     </div>
-    <div class="dashboard">
-      <div class="graph">
-        <div class="segmented" role="group" aria-label="Metric">
-          <button id="intent" aria-pressed="true" data-en="Purchase intent">购买意愿</button>
-          <button id="buy" aria-pressed="false" data-en="Buy now rate">立即购买率</button>
-        </div>
-        <div id="bars" aria-live="polite"></div>
-        <p id="legend"></p>
+    <div class="table-top">
+      <div class="segmented">
+        <button id="five" aria-pressed="true" data-zh="五组对照">Five groups</button>
+        <button id="pooled" aria-pressed="false" data-zh="合并高低赞">Pool like levels</button>
       </div>
-      <aside>
-        <h3 data-en="Does a higher like count widen the gap?">高赞让正负评差距扩大了吗？</h3>
-        <span id="contrast"></span>
-        <p id="comparison"></p>
-        <p id="interpretation"></p>
-      </aside>
+      <span id="sample"></span>
     </div>
+    <div class="sheet">
+      <table id="decisions">
+        <thead><tr>
+          <th data-zh="评论">Reviews</th><th data-zh="试次">Trials</th>
+          <th data-zh="平均意愿">Mean intent</th><th data-zh="立即购买">Buy now</th>
+          <th data-zh="继续比较">Compare</th><th data-zh="放弃该款">Pass</th>
+        </tr></thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+      <p id="loadStatus" role="status">Loading the experiment data…</p>
+    </div>
+    <p class="note" data-zh="意愿评分为 1 至 7 分。三种行动分别列出次数及其在该行的占比。全部决策均来自 AI 模拟。">Intent is scored from 1 to 7. Each decision shows a count and its share of trials in that row. These are simulated choices by an AI model.</p>
     <details>
-      <summary data-en="Study design and interpretation">实验设计与数据口径</summary>
+      <summary data-zh="实验设计与数据口径">Study design and interpretation</summary>
       <div class="methods">
-        <p data-en="Five fixed personas considered the same fictional MUKO bottle (500 mL, CNY 59.90). They saw either no reviews or five reviews of the same valence. For a given review set, only likes changed, from 2, 4, 5, 7, 9 to 120, 180, 240, 320, 450.">五种固定消费者画像都看到同一款虚拟 MUKO 保温杯（500 mL，59.9 元）。基准组仅看商品卡，其余组各看五条同为正面或同为负面的评论。同包高低赞版本只改变逐条点赞数，低赞为 2、4、5、7、9，高赞为 120、180、240、320、450。</p>
-        <p data-en="Each persona and condition has 30 model trials. Intent is scored from 1 to 7. The buy now rate is the share choosing that action. The interaction subtracts the low-like positive–negative gap from the high-like gap. No-review trials are a separate reference.">每个画像在每种条件下有 30 次模型调用。购买意愿采用 1–7 分量表，立即购买率为选择该行动的试次占比。交互值等于高赞下的正负评差减去低赞下的正负评差。无评论组单独作为参照。</p>
-        <p data-en="The paired t-test for purchase intent uses 10 matched review pairs. Subgroup and buy now comparisons are descriptive. The findings describe model responses in this scenario. Human behavior requires separate validation.">总体购买意愿的检验以 10 对评论包为单位，采用双侧配对 t 检验。画像分组与立即购买率仅作描述性比较。结论限于本次模型模拟，向真实消费者外推仍需独立验证。</p>
+        <p data-zh="五种固定消费者画像都看到同一款虚拟 MUKO 保温杯（500 mL，59.9 元）。基准组仅看商品卡，其余组各看五条同为正面或同为负面的评论。同包高低赞版本只改变逐条点赞数，低赞为 2、4、5、7、9，高赞为 120、180、240、320、450。">Five fixed personas considered the same fictional MUKO bottle (500 mL, CNY 59.90). They saw either no reviews or five reviews of the same valence. For a given review set, only likes changed, from 2, 4, 5, 7, 9 to 120, 180, 240, 320, 450.</p>
+        <p data-zh="每个画像在每种条件下有 30 次模型调用。购买意愿采用 1–7 分量表，立即购买率为选择该行动的试次占比。交互值等于高赞下的正负评差减去低赞下的正负评差。无评论组单独作为参照。">Each persona and condition has 30 model trials. Intent is scored from 1 to 7. The buy now rate is the share choosing that action. The interaction subtracts the low-like positive–negative gap from the high-like gap. No-review trials are a separate reference.</p>
+        <p data-zh="每轮正负评论按同一组商品维度配对，十轮使用不同评论包。结论限于本次模拟，向真实消费者外推仍需独立验证。">Each round pairs positive and negative reviews on the same product features. The ten rounds use different review sets. The findings describe model behavior in this experiment and need separate validation with human shoppers.</p>
       </div>
     </details>
+  </section>
+  <section id="model">
+    <div class="wrap modeling">
+      <div class="section-heading">
+        <div>
+          <div class="kicker" data-zh="建模工具 · 普通最小二乘法">Modeling tools · OLS</div>
+          <h2 data-zh="估计评论与点赞效应">Estimate review and like effects</h2>
+        </div>
+        <div class="controls">
+          <label><span class="sr-only" data-zh="因变量">Outcome</span>
+            <select id="outcome">
+              <option value="intent" data-zh="购买意愿">Purchase intent</option>
+              <option value="buy" data-zh="立即购买率">Buy now rate</option>
+            </select>
+          </label>
+          <label><span class="sr-only" data-zh="消费者画像">Consumer persona</span>
+            <select id="modelPersona"></select>
+          </label>
+        </div>
+      </div>
+      <div class="table-top">
+        <div class="segmented">
+          <button id="tone" aria-pressed="true" data-zh="评论倾向">Review tone</button>
+          <button id="interaction" aria-pressed="false" data-zh="倾向 × 点赞">Tone × likes</button>
+        </div>
+        <button class="export" id="export" disabled data-zh="导出 CSV ↓">Export CSV ↓</button>
+      </div>
+      <div class="spec">
+        <div id="equation"></div>
+        <p id="coding"></p>
+      </div>
+      <div class="sheet">
+        <table id="coeff">
+          <thead><tr><th data-zh="变量">Term</th><th data-zh="估计值">Estimate</th><th data-zh="标准误">Std. error</th><th data-zh="95% 置信区间">95% CI</th><th data-zh="p 值">p-value</th></tr></thead>
+          <tbody id="coefBody"></tbody>
+        </table>
+      </div>
+      <div class="reading" aria-live="polite">
+        <strong id="keyResult"></strong>
+        <p id="explanation"></p>
+      </div>
+      <details>
+        <summary data-zh="估计与检验方法">How the estimates are calculated</summary>
+        <div class="methods">
+          <p data-zh="实验各组等量，普通最小二乘法的系数可由组均值之差直接得到，截距为无评论组均值。交互模型末行是两个点赞系数之差。">The experiment is balanced, so the OLS coefficients equal differences in group means, with the no-review mean as the intercept. The last row of the interaction model compares the two like effects. It is a contrast of coefficients.</p>
+          <p data-zh="每轮先对同一画像、同一条件的三次重复取均值，再对所选画像取平均。标准误、95% 置信区间与双侧 t 检验基于十轮配对结果，自由度为 9。各轮无变异时，无法检验的项目以短横线标出。">We average the three repeats for each persona and condition within a round, then average across the selected personas. Standard errors, 95% confidence intervals and two-sided t-tests use 10 paired rounds (9 degrees of freedom). A dash indicates no variation across rounds, so the test is undefined.</p>
+          <p data-zh="原稿以购买意愿为因变量。立即购买率采用线性概率模型，以百分点表示。购买率模型和画像筛选用于探索。所有计算均在浏览器中使用公开 CSV 完成。">The report models purchase intent. The buy now model is an exploratory linear probability model in percentage points. Persona comparisons are exploratory. All calculations use the published CSV in your browser.</p>
+        </div>
+      </details>
+    </div>
   </section>
   <section id="resources">
     <div class="wrap resources">
       <div>
-        <div class="kicker" data-en="Research materials">研究资料</div>
-        <h2 data-en="Data and analysis">数据与分析</h2>
-        <p data-en="750 model decisions across five conditions. Page views were not recorded and are blank in the dataset.">五组各 150 条记录。实验未采集页面浏览量，该字段留空。</p>
+        <div class="kicker" data-zh="研究资料">Research materials</div>
+        <h2 data-zh="数据与分析">Data and analysis</h2>
+        <p data-zh="五组各 150 条记录。实验未采集页面浏览量，该字段留空。">750 model decisions across five conditions. Page views were not recorded and are blank in the dataset.</p>
       </div>
       <div class="files">
-        <a href="data/formal/deepseek_flash_v0.3/MUKO_DeepSeek_正式实验建模数据.csv" download><span data-en="Trial-level data · 84 fields">正式实验数据 · 84 个字段</span><small>CSV</small></a>
-        <a href="data/formal/deepseek_flash_v0.3/MUKO_建模字段字典.csv" download><span data-en="Variable dictionary (CN)">建模字段字典</span><small>CSV</small></a>
-        <a href="report/数据处理和理论分析.pdf" target="_blank" rel="noopener"><span data-en="Data analysis · Wang Zhiheng (CN)">数据处理和理论分析 · 王之恒</span><small>PDF</small></a>
-        <a href="https://github.com/ZeeMo-PKU/behavioral-economics-track-c/blob/main/experiment/scripts/run_muko.py"><span data-en="Experiment script">实验脚本</span><small>Python</small></a>
-        <a href="https://github.com/ZeeMo-PKU/behavioral-economics-track-c/blob/main/data/API用量.md"><span data-en="DeepSeek API usage (CN)">DeepSeek API 用量</span><small>GitHub</small></a>
+        <a href="data/formal/deepseek_flash_v0.3/MUKO_DeepSeek_正式实验建模数据.csv" download><span data-zh="正式实验数据 · 84 个字段">Trial-level data · 84 fields</span><small>CSV</small></a>
+        <a href="data/formal/deepseek_flash_v0.3/MUKO_建模字段字典.csv" download><span data-zh="建模字段字典">Variable dictionary (CN)</span><small>CSV</small></a>
+        <a href="report/数据处理和理论分析.pdf" target="_blank" rel="noopener"><span data-zh="数据处理和理论分析">Data analysis and theory (CN)</span><small>PDF</small></a>
+        <a href="https://github.com/ZeeMo-PKU/behavioral-economics-track-c/blob/main/experiment/scripts/run_muko.py"><span data-zh="实验脚本">Experiment script</span><small>Python</small></a>
+        <a href="https://github.com/ZeeMo-PKU/behavioral-economics-track-c/blob/main/data/API用量.md"><span data-zh="DeepSeek API 用量">DeepSeek API usage (CN)</span><small>GitHub</small></a>
       </div>
     </div>
   </section>
 </main>
 <footer class="wrap">
-  <span>PKU · Behavioral Economics · 2026</span>
-  <span>马冉冉　毛浙锴　梁诗晴　贾镕旭　王之恒</span>
+  <span>Peking University · Behavioral Economics · 2026</span>
+  <a href="#home" data-zh="返回顶部 ↑">Back to top ↑</a>
 </footer>
 </body>
 </html>

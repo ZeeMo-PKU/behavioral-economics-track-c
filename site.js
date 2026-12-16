@@ -1,97 +1,199 @@
-// Each row is [trial count, summed intent, immediate purchases] in N, PL, PH, ML, MH order.
-const groups = {
-  "all":[[150,850,108],[150,851,106],[150,845,102],[150,398,0],[150,388,0]],
-  "A":[[30,179,29],[30,174,25],[30,174,26],[30,81,0],[30,78,0]],
-  "B":[[30,166,24],[30,177,30],[30,174,27],[30,81,0],[30,78,0]],
-  "C":[[30,165,12],[30,158,9],[30,160,9],[30,81,0],[30,77,0]],
-  "D":[[30,169,18],[30,163,13],[30,167,16],[30,72,0],[30,70,0]],
-  "E":[[30,171,25],[30,179,29],[30,170,24],[30,83,0],[30,85,0]]
-};
-const byId = id => document.getElementById(id);
-const labels = {
-  zh: ['无评论', '正评低赞', '正评高赞', '负评低赞', '负评高赞'],
-  en: ['No reviews', 'Positive · low', 'Positive · high', 'Negative · low', 'Negative · high']
-};
-let locale = 'zh';
-let buyRate = false;
-let highLikes = true;
-const localized = (cn, en) => locale === 'zh' ? cn : en;
-const translations = Array.from(document.querySelectorAll('[data-en]'), element => ({
-  element, zh: element.textContent, en: element.dataset.en
-}));
+'use strict';
+const el = id => document.getElementById(id);
+const codes = ['N','PL','PH','ML','MH'];
+let chinese = false, pooled = false, interaction = false, high = true;
+let trials, exportRows, loadFailed = false;
+const t = (en, zh) => chinese ? zh : en;
+el('modelPersona').replaceChildren(...Array.from(el('persona').options, option => option.cloneNode(true)));
+const labels = Array.from(document.querySelectorAll('[data-zh]'), node =>
+  ({ node, en:node.textContent, zh:node.dataset.zh }));
 
-function updateExample() {
-  byId('likeCount').textContent = highLikes ? 120 : 2;
-  byId('switchLikes').textContent = highLikes
-    ? localized('切换到低赞', 'View low likes')
-    : localized('切换到高赞', 'View high likes');
+// Read quoted commas, escaped quotes and newlines in the original UTF-8 trial file.
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      if (quoted && text[i+1] === '"') { field += c; i++; }
+      else quoted = !quoted;
+    } else if (!quoted && c === ',') {
+      row.push(field); field = '';
+    } else if (!quoted && (c === '\n' || c === '\r')) {
+      if (row.length || field) rows.push([...row, field]);
+      row = []; field = '';
+    } else field += c;
+  }
+  if (row.length || field) rows.push([...row, field]);
+  return rows;
+}
+
+function readTrials(csv) {
+  const [header, ...rows] = parseCSV(csv);
+  const fields = ['Persona','实验条件','轮次','购买意愿（1–7分）','行动'].map(name => header.indexOf(name));
+  if (rows.length !== 750 || fields.includes(-1)) throw Error('Unexpected dataset');
+  return rows.map(row => {
+    const [persona, code, round, intent, action] = fields.map(i => row[i]);
+    const choice = ['立即购买','继续比较','放弃该款'].indexOf(action);
+    if (choice < 0 || !codes.includes(code) || !(+intent >= 1 && +intent <= 7)) throw Error('Invalid trial');
+    return { persona:persona[0], code, round:+round, intent:+intent, choice, buy:choice === 0 ? 100 : 0 };
+  });
+}
+
+const mean = arr => arr.reduce((s,x) => s+x, 0) / arr.length;
+function addRow(body, values, sign) {
+  const row = body.insertRow();
+  row.dataset.sign = sign;
+  values.forEach((value,i) => {
+    const cell = document.createElement(i ? 'td' : 'th');
+    if (!i) cell.scope = 'row';
+    cell.textContent = value;
+    row.append(cell);
+  });
+  return row;
+}
+
+function renderResults(sample) {
+  const body = el('resultsBody');
+  body.replaceChildren();
+  el('sample').textContent = sample.length + t(' AI trials',' 次 AI 试次');
+  const names = pooled ? [t('No reviews','无评论'),t('Positive','正评'),t('Negative','负评')] :
+    [t('No reviews','无评论'),t('Positive · low likes','正评低赞'),t('Positive · high likes','正评高赞'),
+      t('Negative · low likes','负评低赞'),t('Negative · high likes','负评高赞')];
+  (pooled ? ['N','P','M'] : codes).forEach((code,i) => {
+    const part = sample.filter(x => x.code.startsWith(code));
+    const score = mean(part.map(x => x.intent));
+    const counts = [0,1,2].map(choice => part.filter(x => x.choice === choice).length);
+    const row = addRow(body, [names[i], part.length, score.toFixed(3), ...counts], code[0]);
+    const bar = document.createElement('i');
+    bar.style.setProperty('--width', score / 7 * 100 + '%');
+    row.cells[2].prepend(bar);
+    counts.forEach((n,k) => {
+      const share = document.createElement('small');
+      share.textContent = (100*n/part.length).toFixed(1) + '%';
+      row.cells[k+3].append(share);
+    });
+  });
+}
+
+// For 9 degrees of freedom, substitute t = 3 tan(theta) in the two-tailed
+// Student t integral, then integrate cos(theta)^8 by reduction.
+function pValue(stat) {
+  const theta = Math.atan(Math.abs(stat)/3);
+  const s = Math.sin(theta), c = Math.cos(theta);
+  let tail = Math.PI/2 - theta, total = Math.PI/2;
+  for (let k=2; k<=8; k+=2) {
+    tail = ((k-1)*tail - s*c**(k-1))/k;
+    total *= (k-1)/k;
+  }
+  return Math.max(0, tail/total);
+}
+
+function summarize(values) {
+  const estimate = mean(values);
+  const se = Math.sqrt(values.reduce((s,x) => s + (x-estimate)**2, 0)/90);
+  const margin = 2.26215716285 * se;
+  return {estimate, se, lower:estimate-margin, upper:estimate+margin,
+    p:se < 1e-12 ? null : pValue(estimate/se)};
+}
+
+function fit(sample, outcome) {
+  // Balanced design: these cell contrasts are exactly the fitted OLS terms.
+  const rounds = Array.from({length:10}, (_,i) => {
+    const [n,pl,ph,ml,mh] = codes.map(code => {
+      const cell = sample.filter(x => x.round === i+1 && x.code === code);
+      if (cell.length !== sample.length/50) throw Error('Unbalanced trial cells');
+      return mean(cell.map(x => x[outcome]));
+    });
+    return interaction ? [n,pl-n,ml-n,ph-pl,mh-ml,(ph-pl)-(mh-ml)] :
+      [n,(pl+ph)/2-n,(ml+mh)/2-n];
+  });
+  return rounds[0].map((_,i) => summarize(rounds.map(r => r[i])));
+}
+const fixed = x => Math.abs(x) < .0005 ? '0.000' : x.toFixed(3).replace('-', '−');
+const pText = p => p === null ? '—' : p < .001 ? '<0.001' : p.toFixed(3);
+
+function renderModel(sample) {
+  const outcome = el('outcome').value;
+  const intent = outcome === 'intent';
+  const results = fit(sample, outcome);
+  const names = interaction ?
+    [t('No reviews','无评论'),t('Positive · low vs none','正评低赞 − 无评论'),t('Negative · low vs none','负评低赞 − 无评论'),
+      t('Positive · high − low','正评高赞 − 低赞'),t('Negative · high − low','负评高赞 − 低赞'),t('Difference in like effects','正负评点赞效应之差')] :
+    [t('No reviews','无评论'),t('Positive vs none','正评 − 无评论'),t('Negative vs none','负评 − 无评论')];
+  const unit = intent ? t('points','分') : t('percentage points','个百分点');
+  el('equation').textContent = 'Y = α + β₁P + β₂N' + (interaction ? ' + γ₁PH + γ₂NH' : '') + ' + ε';
+  el('coding').textContent = sample.length + t(' trials · ',' 次试次 · ') + (intent ? t('Y = intent (1–7)','Y = 购买意愿（1–7 分）') : t('Y = buy now (0 or 100)','Y = 立即购买（0 或 100）')) +
+    t(' · P = positive, N = negative',' · P = 正评，N = 负评') +
+    (interaction ? t(', H = high likes','，H = 高赞') : t(' · Both like levels combined',' · 合并高低赞'));
+  const body = el('coefBody');
+  body.replaceChildren();
+  exportRows = [['model','persona','outcome','trials','term','estimate','std_error','ci_lower','ci_upper','p_value']];
+  results.forEach(({estimate,se,lower,upper,p},i) => {
+    const row = addRow(body,[names[i],fixed(estimate),fixed(se),fixed(lower)+' … '+fixed(upper),pText(p)],'');
+    if (interaction && i === 5) row.className = 'contrast';
+    exportRows.push([interaction ? 'tone_likes':'tone',el('persona').value,outcome,sample.length,names[i],estimate,se,lower,upper,p ?? '']);
+  });
+  const last = results.at(-1);
+  el('keyResult').textContent = interaction ? t('Difference in like effects','正负评点赞效应之差') : t('Negative vs no reviews','负评相对无评论');
+  const summary = fixed(last.estimate) + ' ' + unit + (last.p === null ? '' : ' · p ' + (last.p < .001 ? '' : '= ') + pText(last.p));
+  el('explanation').textContent = summary + (el('persona').value === 'all' && intent ?
+    interaction ? t('. The data give no clear evidence that more likes widened the gap between positive and negative reviews.','。本次模拟没有明确证据表明高赞放大了正负评之间的差距。') :
+      t('. Negative reviews lowered intent, while positive reviews left it close to the no-review baseline.','。负评降低了购买意愿，正评组与无评论组的均值接近。') :
+    t(' · Exploratory estimate for this selection.',' · 当前选择下的探索性估计。'));
+  el('export').disabled = false;
 }
 
 function render() {
-  const role = byId('persona').value;
-  const data = groups[role];
-  const means = data.map(([count, score, buys]) => buyRate ? 100 * buys / count : score / count);
-  byId('intent').setAttribute('aria-pressed', String(!buyRate));
-  byId('buy').setAttribute('aria-pressed', String(buyRate));
-  const marks = means.map((value, index) => {
-    const item = document.createElement('div');
-    item.className = 'bar-row';
-    item.dataset.sign = ['N','P','P','M','M'][index];
-    const label = document.createElement('span');
-    label.textContent = labels[locale][index];
-    const track = document.createElement('div');
-    track.className = 'track';
-    const fill = document.createElement('div');
-    fill.className = 'fill';
-    fill.style.width = (buyRate ? value : 100 * value / 7) + '%';
-    track.append(fill);
-    const formatted = document.createElement('strong');
-    formatted.textContent = buyRate ? value.toFixed(1) + '%' : value.toFixed(2);
-    item.append(label, track, formatted);
-    return item;
-  });
-  byId('bars').replaceChildren(...marks);
-  const size = data[0][0];
-  const measure = buyRate ? localized('选择立即购买的比例', 'Share choosing to buy now')
-                          : localized('平均购买意愿（1–7 分）', 'Mean purchase intent (1–7)');
-  byId('legend').textContent = measure + ' · ' + localized('每组 ' + size + ' 次', size + ' trials per group');
-  const low = means[1] - means[3];
-  const high = means[2] - means[4];
-  const delta = high - low;
-  const digits = buyRate ? 1 : 3;
-  const unit = buyRate ? localized(' 个百分点', ' pp') : localized(' 分', ' pts');
-  const sign = delta > 0.00001 ? '+' : delta < -0.00001 ? '−' : '';
-  byId('contrast').textContent = sign + Math.abs(delta).toFixed(digits) + unit;
-  const lo = low.toFixed(digits) + unit;
-  const hi = high.toFixed(digits) + unit;
-  byId('comparison').textContent = localized(
-    '正评与负评的差距在低赞时为 ' + lo + '，高赞时为 ' + hi + '。',
-    'The positive–negative gap was ' + lo + ' with fewer likes and ' + hi + ' with more likes.'
-  );
-  byId('interpretation').textContent = !buyRate && role === 'all'
-    ? localized('95% 置信区间为 −0.077 至 0.130 分，p = 0.574。本次模拟未发现高赞放大评论影响的明确证据。',
-        '95% CI: −0.077 to 0.130 points, p = 0.574. The simulation gives no clear evidence of amplification.')
-    : localized('这里展示的是所选试次的平均差异。每种画像代表一种固定的模拟情境。',
-        'This is a descriptive comparison. Each persona represents a fixed simulated shopping scenario.');
+  el('likeCount').textContent = high ? 120 : 2;
+  el('switchLikes').textContent = high ? t('View low likes','切换到低赞') : t('View high likes','切换到高赞');
+  for (const [id, on] of Object.entries({five:!pooled, pooled, tone:!interaction, interaction})) {
+    el(id).setAttribute('aria-pressed', String(on));
+  }
+  if (!trials || loadFailed) {
+    const msg = loadFailed ? t('Data unavailable. Reload or download the CSV below.','读取失败，请刷新或下载下方 CSV。') :
+      t('Loading the experiment data…','正在载入实验数据…');
+    el('loadStatus').textContent = el('explanation').textContent = msg;
+    return;
+  }
+  const persona = el('persona').value;
+  const sample = trials.filter(x => persona === 'all' || x.persona === persona);
+  renderResults(sample);
+  renderModel(sample);
+  el('loadStatus').hidden = true;
 }
 
-byId('language').addEventListener('click', () => {
-  locale = locale === 'zh' ? 'en' : 'zh';
-  document.documentElement.lang = localized('zh-CN', 'en');
-  document.title = localized('MUKO · 评论与购买决策', 'MUKO · Reviews and purchase decisions');
-  byId('language').textContent = localized('EN', '中文');
-  byId('language').setAttribute('aria-label', localized('Switch to English', '切换为中文'));
-  for (const translation of translations) {
-    translation.element.textContent = translation[locale];
-  }
-  updateExample();
+el('language').onclick = () => {
+  chinese = !chinese;
+  document.documentElement.lang = t('en','zh-CN');
+  document.title = t('MUKO · AI shopping decisions','MUKO · AI 模拟购物决策');
+  el('language').textContent = t('中文','EN');
+  el('language').setAttribute('aria-label', t('切换为中文','Switch to English'));
+  for (const {node,en,zh} of labels) node.textContent = t(en,zh);
   render();
-});
-byId('switchLikes').addEventListener('click', () => {
-  highLikes = !highLikes;
-  updateExample();
-});
-byId('persona').addEventListener('change', render);
-byId('intent').addEventListener('click', () => { buyRate = false; render(); });
-byId('buy').addEventListener('click', () => { buyRate = true; render(); });
+};
+el('switchLikes').onclick = () => { high = !high; render(); };
+for (const id of ['persona','modelPersona']) {
+  el(id).onchange = () => { el('persona').value = el('modelPersona').value = el(id).value; render(); };
+}
+el('outcome').onchange = render;
+el('five').onclick = () => { pooled = false; render(); };
+el('pooled').onclick = () => { pooled = true; render(); };
+el('tone').onclick = () => { interaction = false; render(); };
+el('interaction').onclick = () => { interaction = true; render(); };
+el('export').onclick = () => {
+  const csv = exportRows.map(row => row.map(x => '"' + String(x).replaceAll('"','""') + '"').join(',')).join('\r\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\uFEFF',csv], {type:'text/csv;charset=utf-8'}));
+  link.download = 'MUKO_' + exportRows[1].slice(0,3).join('_') + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+};
 render();
+fetch(document.querySelector('.files a[download]').href)
+  .then(response => {
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    return response.text();
+  })
+  .then(csv => { trials = readTrials(csv); render(); })
+  .catch(error => { console.error(error); loadFailed = true; render(); });
