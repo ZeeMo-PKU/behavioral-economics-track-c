@@ -29,9 +29,9 @@ Persona averages pool all five review conditions. These descriptive statistics s
 
 ## Experimental design figures
 
-- [Experimental conditions matrix](figures/01-condition-matrix.png)
-- [Trial allocation by condition](figures/02-trial-allocation-bars.png)
-- [Consumer persona comparison](figures/03-persona-comparison-matrix.png)
-- [Spending limits by persona](figures/04-persona-budget-bars.png)
+- [Experimental conditions matrix](01-condition-matrix.png)
+- [Trial allocation by condition](02-trial-allocation-bars.png)
+- [Consumer persona comparison](03-persona-comparison-matrix.png)
+- [Spending limits by persona](04-persona-budget-bars.png)
 
-The results are calculated from the [formal modeling dataset](../data/formal/deepseek_flash_v0.3/MUKO_DeepSeek_正式实验建模数据.csv). See the [field dictionary](../data/formal/deepseek_flash_v0.3/MUKO_建模字段字典.csv) for the outcome definitions.
+The results are calculated from the [formal modeling dataset](../../data/formal/deepseek_flash_v0.3/MUKO_DeepSeek_正式实验建模数据.csv). See the [field dictionary](../../data/formal/deepseek_flash_v0.3/MUKO_建模字段字典.csv) for the outcome definitions.
